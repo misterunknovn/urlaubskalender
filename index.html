@@ -44,7 +44,7 @@ button:active{opacity:.6}
 .year{position:relative;width:calc(var(--cols)*13.84em + 2.5em);margin:0 auto;font-size:var(--em)}
 .year h2{margin:0;font-size:3em;line-height:1.2;text-align:center;font-weight:700}
 .now{color:var(--red)}
-.month{position:absolute;width:11.8em;height:15.2em}
+.month{position:absolute;margin-top:var(--shift,0px);width:11.8em;height:15.2em}
 .month h3{position:absolute;left:.25em;top:0;margin:0;font-size:1.6em;line-height:1.25;font-weight:600;letter-spacing:-.012em}
 .month span,.month button{position:absolute;height:1.7em;line-height:1.7em;text-align:center;white-space:nowrap}
 .month span{width:1.7em;font-weight:500;pointer-events:none}
@@ -300,12 +300,13 @@ const inset=()=>{const p=el('div');p.style.cssText='position:fixed;visibility:hi
 function layout(){
   const w=root.clientWidth,h=root.clientHeight;if(!w||!h||(w===W&&h===H))return;W=w;H=h;
   const [t,b]=inset(),top=t+(h-t<720?4:10),free=h-top-Math.max(b,10),c=w>h*1.25&&h<600?6:3,rows=12/c;
-  // Kompakt wie in Apples Kalender: feste Abstände, das Jahr sitzt oben, freie Höhe bleibt unten
+  // Kompakt wie in Apples Kalender: das Jahr sitzt oben, die Monate mittig im Platz darunter
   const tall=3.5+rows*16.25,em=Math.min(w/(c*13.84+2.5),free/tall,15),spare=Math.max(0,free/em-tall);
   const y=top+Math.min(spare*em*.2,28),z=em<9.5&&c===3?40:48;
   const st=document.documentElement.style;
   st.setProperty('--em',em+'px');st.setProperty('--cols',c);st.setProperty('--addsize',z+'px');
   st.setProperty('--addtop',Math.max(t+4,y+1.8*em-z/2)+'px');
+  st.setProperty('--shift',(spare*em-(y-top))*.5+'px');
   pad.textContent='.year{top:'+y+'px}';
   if(c!==cols){cols=c;redraw();}
   goto(shown);
