@@ -53,6 +53,8 @@ button:active{opacity:.6}
 .month .name{width:auto;color:var(--t);font-weight:700}
 .month .name b{font-size:1.05em;font-weight:700}
 .month .name.xs b{font-size:.78em}
+.month .name i{font-style:normal;font-size:1.05em}
+.month .name i+b{margin-left:.2em}
 .month .today{background:var(--today);color:#fff;font-weight:700;border-radius:50%}
 
 #top{position:fixed;inset:0 0 auto;height:var(--st);pointer-events:none;background:linear-gradient(var(--bg) 55%,transparent)}
@@ -78,12 +80,29 @@ dialog.on{transform:none}dialog.on::backdrop{opacity:1}
 .row span,.row dd{margin:0;color:var(--sec)}
 input{font:inherit;color:inherit;border:0;background:none;padding:0;border-radius:0;-webkit-appearance:none;appearance:none}
 #ort{display:block;width:100%;height:60px;margin:0 0 16px;padding:0 18px;border-radius:26px;background:var(--card);font-size:22px;font-weight:600;letter-spacing:-.01em}
-#ort:focus-visible,#kurz:focus-visible{outline:0}
+#ort:focus-visible,#kurz:focus-visible,#etitle{outline:0}
 ::placeholder{color:var(--sec);opacity:1}
 #kurz{width:120px;height:44px;text-align:right;text-transform:uppercase}#kurz::placeholder{text-transform:none}
-input[type=date]{height:36px;padding:0 13px;border-radius:18px;background:var(--fill);text-align:center}
-input[type=date]::-webkit-date-and-time-value{margin:0;text-align:center}
-input[type=date].bad{color:var(--red);text-decoration:line-through}
+.chip{height:36px;padding:0 13px;border-radius:18px;background:var(--fill);white-space:nowrap}
+.chip.none{color:var(--sec)}.chip.on{color:var(--red)}
+select{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;-webkit-appearance:none;appearance:none;cursor:pointer}
+option{color:var(--ink);background:var(--card)}
+#land{flex:0 1 auto;max-width:70%;height:44px;text-align:right;text-align-last:right;text-overflow:ellipsis}
+#land.none{color:var(--sec)}
+#cal{border-top:.5px solid var(--sep);margin:0 -8px;padding:4px 0 10px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#cal+.row{border-top:.5px solid var(--sep)}
+.nav{display:flex;align-items:center;height:48px;padding-left:8px;font-weight:600}
+.nav select{field-sizing:content;height:44px;margin-right:6px}
+.nav button{width:44px;height:44px;color:var(--red)}.nav button:first-of-type{margin-left:auto}.nav button:disabled{opacity:.3}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;text-align:center}
+.grid i{font-style:normal;font-size:13px;line-height:22px;font-weight:600;color:var(--sec)}
+.grid button{height:40px}
+.grid button b{display:block;width:40px;height:40px;margin:auto;border-radius:50%;font-weight:400;line-height:40px;font-size:18px}
+.grid .now b{font-weight:600}
+.grid .mid{background:var(--f);color:var(--t)}
+.grid .s{background:linear-gradient(90deg,transparent 50%,var(--f) 50%)}.grid .e{background:linear-gradient(90deg,var(--f) 50%,transparent 50%)}.grid .s.e,.grid .s.alone{background:none}
+.grid .s b,.grid .e b{background:var(--t);color:var(--f);font-weight:600}
+.grid .mid:nth-child(7n+1){border-radius:20px 0 0 20px}.grid .mid:nth-child(7n){border-radius:0 20px 20px 0}
 .dots{display:flex;justify-content:space-between;padding:8px 10px;border-radius:32px}
 .dots label{position:relative;width:44px;height:44px;cursor:pointer}
 .dots input{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:50%;border:2.5px solid transparent;background:var(--d) content-box;padding:4px;cursor:pointer}
@@ -94,7 +113,7 @@ input[type=date].bad{color:var(--red);text-decoration:line-through}
 #show h2{display:flex;align-items:center;gap:11px;margin:8px 6px 16px;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.007em;overflow-wrap:anywhere}
 #show h2 i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--d)}
 #show dl{margin:0;border-radius:30px}
-@media(hover:none){input:focus-visible{outline:0}}
+@media(hover:none){input:focus-visible,select:focus-visible{outline:0}}
 @media(prefers-reduced-motion:reduce){dialog{transition:opacity .2s;transform:none;opacity:0}dialog.on{opacity:1}}
 @media(prefers-reduced-transparency:reduce){#add,#hint{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
@@ -117,12 +136,19 @@ input[type=date].bad{color:var(--red);text-decoration:line-through}
 
 <dialog id="edit" aria-labelledby="etitle">
 <form id="form" novalidate autocomplete="off">
-<div class="bar"><button type="button" class="round" data-close aria-label="Abbrechen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 2.500l11 11M13.500 2.500l-11 11"/></svg></button><h2 id="etitle"></h2><button class="round ok" id="save" aria-label="Sichern"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true" style="stroke-width:2.200"><path d="M2 8.500l5 5L16 2"/></svg></button></div>
+<div class="bar"><button type="button" class="round" data-close aria-label="Abbrechen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 2.500l11 11M13.500 2.500l-11 11"/></svg></button><h2 id="etitle" tabindex="-1" autofocus></h2><button class="round ok" id="save" aria-label="Sichern"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true" style="stroke-width:2.200"><path d="M2 8.500l5 5L16 2"/></svg></button></div>
 <input id="ort" aria-label="Ort" placeholder="Ort" maxlength="60" enterkeyhint="done" autocapitalize="words" spellcheck="false">
 <div class="card">
 <div class="row"><label for="kurz">Kürzel</label><input id="kurz" maxlength="3" placeholder="Automatisch" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></div>
-<div class="row"><label for="von">Beginn</label><input id="von" type="date" required></div>
-<div class="row"><label for="bis">Ende</label><input id="bis" type="date" required></div>
+<div class="row"><label for="land">Land</label><select id="land"></select></div>
+</div>
+<div class="card">
+<div class="row">Beginn<button type="button" class="chip" id="von" aria-controls="cal"></button></div>
+<div class="row">Ende<button type="button" class="chip" id="bis" aria-controls="cal"></button></div>
+<div id="cal" hidden>
+<div class="nav"><select id="cm" aria-label="Monat"></select><select id="cy" aria-label="Jahr"></select><button type="button" id="prev" aria-label="Voriger Monat"><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg></button><button type="button" id="next" aria-label="Nächster Monat"><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></button></div>
+<div class="grid" id="grid"></div>
+</div>
 <div class="row">Dauer<span id="len"></span></div>
 </div>
 <div class="card dots" id="dots" role="radiogroup" aria-label="Farbe"></div>
@@ -150,8 +176,9 @@ const nice=s=>new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'numeric',mon
 const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&+s.slice(0,4)>=FIRST&&+s.slice(0,4)<=LAST;
 
 /* ---------- Kürzel: deutsche Orte nach Autokennzeichen, sonst Land ---------- */
-const PLACES={
-HH:'Hamburg',B:'Berlin',M:'München',K:'Köln',F:'Frankfurt',D:'Düsseldorf',S:'Stuttgart',DD:'Dresden',L:'Leipzig',HB:'Bremen,Bremerhaven',H:'Hannover',N:'Nürnberg',DO:'Dortmund',E:'Essen',DU:'Duisburg',BO:'Bochum',BN:'Bonn',MS:'Münster',KA:'Karlsruhe',MA:'Mannheim',A:'Augsburg',WI:'Wiesbaden',AC:'Aachen',KI:'Kiel',HL:'Lübeck,Travemünde',HRO:'Rostock,Warnemünde',HWI:'Wismar',SN:'Schwerin',MD:'Magdeburg',EF:'Erfurt',WE:'Weimar',J:'Jena',P:'Potsdam',MZ:'Mainz',SB:'Saarbrücken',FR:'Freiburg',HD:'Heidelberg',R:'Regensburg',WÜ:'Würzburg',BA:'Bamberg',BT:'Bayreuth',PA:'Passau',UL:'Ulm',KN:'Konstanz,Bodensee',FN:'Friedrichshafen',LI:'Lindau',TR:'Trier',KO:'Koblenz',KS:'Kassel',GÖ:'Göttingen',BS:'Braunschweig',WOB:'Wolfsburg',OS:'Osnabrück',OL:'Oldenburg',BI:'Bielefeld',PB:'Paderborn',NF:'Sylt,Amrum,Föhr,Husum,St. Peter-Ording,Sankt Peter-Ording',VR:'Rügen,Binz,Sellin,Stralsund,Hiddensee,Zingst,Darß,Fischland',VG:'Usedom,Heringsdorf,Zinnowitz',OH:'Fehmarn,Timmendorfer Strand,Scharbeutz,Grömitz',AUR:'Norderney,Juist,Baltrum',LER:'Borkum',WTM:'Langeoog,Spiekeroog',FRI:'Wangerooge',CUX:'Cuxhaven',PI:'Helgoland',FL:'Flensburg',GAP:'Garmisch,Garmisch-Partenkirchen,Zugspitze',BGL:'Berchtesgaden,Königssee',OA:'Oberstdorf,Allgäu',OAL:'Füssen,Neuschwanstein',GS:'Goslar',HZ:'Harz,Wernigerode,Quedlinburg',PIR:'Sächsische Schweiz',LDS:'Spreewald',MSE:'Müritz,Waren,Mecklenburgische Seenplatte',HSK:'Winterberg,Sauerland',
+const GERMAN={
+HH:'Hamburg',B:'Berlin',M:'München',K:'Köln',F:'Frankfurt',D:'Düsseldorf',S:'Stuttgart',DD:'Dresden',L:'Leipzig',HB:'Bremen,Bremerhaven',H:'Hannover',N:'Nürnberg',DO:'Dortmund',E:'Essen',DU:'Duisburg',BO:'Bochum',BN:'Bonn',MS:'Münster',KA:'Karlsruhe',MA:'Mannheim',A:'Augsburg',WI:'Wiesbaden',AC:'Aachen',KI:'Kiel',HL:'Lübeck,Travemünde',HRO:'Rostock,Warnemünde',HWI:'Wismar',SN:'Schwerin',MD:'Magdeburg',EF:'Erfurt',WE:'Weimar',J:'Jena',P:'Potsdam',MZ:'Mainz',SB:'Saarbrücken',FR:'Freiburg',HD:'Heidelberg',R:'Regensburg',WÜ:'Würzburg',BA:'Bamberg',BT:'Bayreuth',PA:'Passau',UL:'Ulm',KN:'Konstanz,Bodensee',FN:'Friedrichshafen',LI:'Lindau',TR:'Trier',KO:'Koblenz',KS:'Kassel',GÖ:'Göttingen',BS:'Braunschweig',WOB:'Wolfsburg',OS:'Osnabrück',OL:'Oldenburg',BI:'Bielefeld',PB:'Paderborn',NF:'Sylt,Amrum,Föhr,Husum,St. Peter-Ording,Sankt Peter-Ording',VR:'Rügen,Binz,Sellin,Stralsund,Hiddensee,Zingst,Darß,Fischland',VG:'Usedom,Heringsdorf,Zinnowitz',OH:'Fehmarn,Timmendorfer Strand,Scharbeutz,Grömitz',AUR:'Norderney,Juist,Baltrum',LER:'Borkum',WTM:'Langeoog,Spiekeroog',FRI:'Wangerooge',CUX:'Cuxhaven',PI:'Helgoland',FL:'Flensburg',GAP:'Garmisch,Garmisch-Partenkirchen,Zugspitze',BGL:'Berchtesgaden,Königssee',OA:'Oberstdorf,Allgäu',OAL:'Füssen,Neuschwanstein',GS:'Goslar',HZ:'Harz,Wernigerode,Quedlinburg',PIR:'Sächsische Schweiz',LDS:'Spreewald',MSE:'Müritz,Waren,Mecklenburgische Seenplatte',HSK:'Winterberg,Sauerland'};
+const WORLD={
 AT:'Wien,Salzburg,Innsbruck,Graz,Linz,Tirol,Zillertal,Mayrhofen,Kitzbühel,Sölden,Ischgl,Kärnten,Steiermark,Vorarlberg,Zell am See,Kaprun,Hallstatt,Bad Gastein,Schladming,Stubaital,Ötztal,Wörthersee',
 CH:'Zürich,Genf,Basel,Bern,Luzern,Zermatt,Davos,St. Moritz,Interlaken,Lugano,Tessin,Lausanne,Arosa,Grindelwald',
 IT:'Rom,Mailand,Venedig,Florenz,Neapel,Südtirol,Toskana,Gardasee,Sardinien,Sizilien,Bozen,Meran,Verona,Bologna,Pisa,Turin,Amalfi,Amalfiküste,Capri,Ischia,Elba,Apulien,Bari,Palermo,Catania,Comer See,Lago Maggiore,Dolomiten,Rimini,Cinque Terre,Triest,Genua,Kalabrien,Umbrien,Gröden,Lecce,Siena,Jesolo,Bibione,Caorle',
@@ -169,30 +196,38 @@ EG:'Hurghada,Marsa Alam,Sharm El Sheikh,Scharm El-Scheich,Kairo,Luxor,El Gouna,M
 US:'USA,New York,Florida,Miami,Orlando,Los Angeles,San Francisco,Las Vegas,Kalifornien,Hawaii,Chicago,Boston,Washington,Key West,New Orleans,Texas,San Diego,Seattle,Grand Canyon,Yellowstone',CA:'Toronto,Vancouver,Montreal,Québec,Quebec,Banff,Calgary',MX:'Cancun,Cancún,Tulum,Playa del Carmen,Mexiko-Stadt,Yucatan',DO2:'Punta Cana,Dom Rep,Dom. Rep.,DomRep,Puerto Plata',CU:'Havanna,Varadero',BR:'Rio,Rio de Janeiro,São Paulo',AR:'Buenos Aires,Patagonien',PE:'Lima,Cusco,Machu Picchu',CR:'San José',CL:'Santiago de Chile',
 AE:'Dubai,Abu Dhabi,VAE,Ras Al Khaimah',OM:'Maskat,Salalah',QA:'Doha',JO:'Amman,Petra',IL:'Tel Aviv,Jerusalem',TH:'Bangkok,Phuket,Koh Samui,Krabi,Chiang Mai,Koh Phangan,Koh Lanta,Khao Lak,Koh Tao,Koh Chang,Pattaya',ID:'Bali,Lombok,Jakarta,Ubud',VN:'Hanoi,Ho-Chi-Minh-Stadt,Saigon,Phu Quoc,Hoi An',LK:'Colombo',IN:'Goa,Delhi,Mumbai,Kerala',MY:'Kuala Lumpur,Langkawi,Penang,Borneo',JP:'Tokio,Kyoto,Osaka,Okinawa',KR:'Seoul',CN:'Peking,Shanghai',PH:'Manila,Palawan,Cebu',KH:'Siem Reap,Angkor Wat',NP:'Kathmandu',MV:'Male,Malediven',MU:'Mauritius',RE:'Réunion',AU:'Sydney,Melbourne,Brisbane,Perth,Cairns',NZ:'Auckland,Queenstown',PF:'Tahiti,Bora Bora'};
 const key=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
-let codes=null;
+// Ort -> [Kürzel, Land]
+let codes=null;const LANDS=[];
 function codeMap(){
   if(codes)return codes;codes=new Map();
-  try{const dn=new Intl.DisplayNames(['de'],{type:'region',fallback:'none'});
-    for(let a=65;a<91;a++)for(let b=65;b<91;b++){const c=String.fromCharCode(a,b);let n;try{n=dn.of(c);}catch{}if(n&&n!==c&&!codes.has(key(n)))codes.set(key(n),c);}
+  try{const dn=new Intl.DisplayNames(['de'],{type:'region',fallback:'none'}),no='AC CP CQ DG EA EU EZ IC QO TA UN XA XB ZZ'.split(' ');
+    for(let a=65;a<91;a++)for(let b=65;b<91;b++){const c=String.fromCharCode(a,b);let n;
+      try{if(no.includes(c)||new Intl.Locale('und-'+c).region!==c)continue;n=dn.of(c);}catch{}
+      if(n&&n!==c){LANDS.push([c,n]);codes.set(key(n),[c,c]);}}
   }catch{}
-  for(const [c,names] of Object.entries(PLACES))for(const n of names.split(','))codes.set(key(n),c.replace('2',''));
+  for(const [c,names] of Object.entries(GERMAN))for(const n of names.split(','))codes.set(key(n),[c,'DE']);
+  for(const [c,names] of Object.entries(WORLD)){const k=c.slice(0,2);for(const n of names.split(','))codes.set(key(n),[k,k]);}
+  LANDS.sort((x,y)=>x[1].localeCompare(y[1],'de'));
   return codes;
 }
-function autoCode(name){
-  const m=codeMap(),k=key(name);if(!k)return '';
+function lookup(name){
+  const m=codeMap(),k=key(name);if(!k)return null;
   if(m.has(k))return m.get(k);
   const parts=k.split(/\s*[,&/+(){}–]\s*|\s+und\s+|\s+-\s+/).filter(Boolean);
   for(const p of parts)if(m.has(p))return m.get(p);
   const w=k.split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>2);
   for(let n=Math.min(3,w.length);n>0;n--)for(let i=0;i+n<=w.length;i++){const p=w.slice(i,i+n).join(' ');if(m.has(p))return m.get(p);}
-  return k.replace(/[^\p{L}\p{N}]/gu,'').slice(0,2).toUpperCase();
+  return null;
 }
+const autoLand=name=>lookup(name)?.[1]||'';
+const autoCode=(name,land)=>lookup(name)?.[0]||(land&&land!=='DE'&&key(name)?land:key(name).replace(/[^\p{L}\p{N}]/gu,'').slice(0,2).toUpperCase());
+const flag=c=>/^[A-Z]{2}$/.test(c)?String.fromCodePoint(...[...c].map(x=>x.charCodeAt(0)+127397)):'';
 
 /* ---------- Speicher: Claude-Konto, sonst nur dieses Gerät ---------- */
 const LS='urlaubskalender.v1';
 let trips=[],loaded=false;
-const clean=(id,d)=>d&&typeof d.name==='string'&&okDate(d.from||'')&&okDate(d.to||'')&&d.from<=d.to?{id:String(id),name:d.name,code:String(d.code||''),color:Object.hasOwn(COLORS,d.color)?d.color:'blau',from:d.from,to:d.to}:null;
-const fields=({name,code,color,from,to})=>({name,code,color,from,to});
+const clean=(id,d)=>d&&typeof d.name==='string'&&okDate(d.from||'')&&okDate(d.to||'')&&d.from<=d.to?{id:String(id),name:d.name,code:String(d.code||''),color:Object.hasOwn(COLORS,d.color)?d.color:'blau',land:/^([A-Z]{2})?$/.test(d.land??'-')?d.land:autoLand(d.name),from:d.from,to:d.to}:null;
+const fields=({name,code,color,land,from,to})=>({name,code,color,land,from,to});
 const cache={read(){try{return (JSON.parse(localStorage.getItem(LS))||[]).map(t=>clean(t.id,t)).filter(Boolean);}catch{return [];}},
   write(l){localStorage.setItem(LS,JSON.stringify(l));}};
 const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
@@ -259,21 +294,22 @@ function month(y,m,cols){
     const starts=s=>iso(y,m,s.d)===t.from||(s.d>1&&owner[s.d-1]!==t);
     const ends=s=>{const e=s.d+s.k-1;return iso(y,m,e)===t.to||(e<n&&owner[e+1]!==t);};
     // Name dorthin, wo Platz ist; erster und letzter Tag bleiben möglichst lesbar
-    let best=null;const code=t.code||autoCode(t.name);
-    for(const [txt,need,xs] of [[t.name,width(t.name)+.3],[code,width(code)],[code,0,true]]){
+    // Reihenfolge: Flagge + Name, Flagge + Kürzel; an einem einzelnen Tag nur noch eins von beiden
+    let best=null;const code=t.code||autoCode(t.name,t.land),fl=flag(t.land),fw=fl?width(fl)+.2:0;
+    for(const [txt,need,xs,f] of [[t.name,width(t.name)+fw+.3,false,fl],[code,width(code)+fw,false,fl],...(fl&&code===t.land?[['',0,false,fl]]:[]),[code,width(code),false,''],[code,0,true,'']]){
       if(best)break;
       for(const s of segs)for(const [i,j] of [[1,1],[1,0],[0,1],[0,0]]){
         if((i&&!starts(s))||(j&&!ends(s)))continue;
-        const k=s.k-i-j;if(k<1||k*PX<need+(txt===code&&(i||j)?.6:0)||(xs&&(i||j)))continue;
+        const k=s.k-i-j;if(k<1||k*PX<need+(txt!==t.name&&(i||j)?.6:0)||(xs&&(i||j)))continue;
         const score=k-(starts(s)&&!i?20:0)-(ends(s)&&!j?20:0)-(now>=iso(y,m,s.d+i)&&now<=iso(y,m,s.d+i+k-1)?100:0);
-        if(!best||score>best.score)best={s,i,k,score,txt,xs};}}
+        if(!best||score>best.score)best={s,i,k,score,txt,xs,f};}}
     segs.forEach((s,i)=>{
       const g=el('button',t.color),l=starts(s)?'.85em':'.3em',e=ends(s)?'.85em':'.3em';
       at(g,s.c*PX,TOP+s.r*PY,s.k*PX+.03);g.style.borderRadius=[l,e,e,l].join(' ');g.dataset.id=t.id;
       if(i){g.tabIndex=-1;g.setAttribute('aria-hidden','true');}
       else g.setAttribute('aria-label',t.name+', '+nice(t.from)+' bis '+nice(t.to));
       box.append(g);});
-    if(best){const {s,i,k,txt,xs}=best,e=el('span','name '+t.color+(xs?' xs':''));e.append(el('b','',txt));
+    if(best){const {s,i,k,txt,xs,f}=best,e=el('span','name '+t.color+(xs?' xs':''));if(f)e.append(el('i','',f));if(txt)e.append(el('b','',txt));
       box.append(at(e,(s.c+i)*PX,TOP+s.r*PY,k*PX));for(let q=0;q<k;q++)hide.add(s.d+i+q);}
   }
   for(let d=1;d<=n;d++){
@@ -347,44 +383,82 @@ if(window.visualViewport){const kb=()=>document.documentElement.style.setPropert
 let current=null;
 function openShow(id){
   const t=trips.find(x=>x.id===id);if(!t)return;current=id;
-  $('sdot').className=t.color;$('sname').textContent=t.name;$('sfrom').textContent=nice(t.from);$('sto').textContent=nice(t.to);$('slen').textContent=days(len(t.from,t.to));
+  $('sdot').className=t.color;$('sname').textContent=(flag(t.land)+' '+t.name).trim();$('sfrom').textContent=nice(t.from);$('sto').textContent=nice(t.to);$('slen').textContent=days(len(t.from,t.to));
   openSheet($('show'));
 }
 
 let ed={id:null,auto:true},busy=false;
-const color=()=>document.querySelector('#dots input:checked')?.value||'blau';
+const color=()=>document.querySelector('#dots input:checked')?.value||'';
 $('dots').innerHTML=Object.entries(COLORS).map(([k,n])=>'<label class="'+k+'"><input type="radio" name="farbe" id="f-'+k+'" value="'+k+'" aria-label="'+n+'"></label>').join('');
+const free=()=>{const used=trips.slice(-6).map(t=>t.color);return Object.keys(COLORS).find(c=>!used.includes(c))||'blau';};
+codeMap();
+$('land').innerHTML='<option value="">Auswählen</option>'+LANDS.map(([c,n])=>'<option value="'+c+'">'+flag(c)+' '+n+'</option>').join('');
+$('cm').innerHTML=M.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+$('cy').innerHTML=Array.from({length:LAST-FIRST+1},(_,i)=>'<option>'+(FIRST+i)+'</option>').join('');
+const short=s=>new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(num(s)*864e5));
 function check(){
-  const a=$('von').value,b=$('bis').value,ok=okDate(a)&&okDate(b),good=ok&&a<=b;
-  $('len').textContent=good?days(len(a,b)):ok?'Ende liegt vor dem Beginn':'';
-  $('bis').classList.toggle('bad',ok&&a>b);
-  $('save').disabled=busy||!good||!$('ort').value.trim();
+  const {from:a,to:b}=ed,on=!$('cal').hidden;
+  for(const [id,v,w] of [['von',a,'from'],['bis',b,'to']]){const c=$(id);c.textContent=v?short(v):'Auswählen';c.className='chip'+(v?'':' none')+(on&&ed.pick===w?' on':'');c.setAttribute('aria-expanded',on);}
+  $('len').textContent=a&&b?days(len(a,b)):'–';
+  $('land').classList.toggle('none',!$('land').value);
+  $('save').disabled=busy||!a||!b||!$('ort').value.trim();
 }
+/* Ein Kalender für beides: erster Tipp = Beginn, zweiter Tipp = Ende */
+function drawCal(){
+  const {y,m,from:a,to:b}=ed,n=new Date(y,m+1,0).getDate(),skip=(new Date(y,m,1).getDay()+6)%7,g=$('grid'),now=today();
+  $('cm').value=m;$('cy').value=y;$('cal').className=color()||'blau';
+  $('prev').disabled=y===FIRST&&m===0;$('next').disabled=y===LAST&&m===11;
+  g.replaceChildren(...['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>el('i','',d)));
+  for(let i=0;i<skip;i++)g.append(el('span'));
+  for(let d=1;d<=n;d++){const v=iso(y,m,d),c=el('button',[v===now&&'now',v===a&&'s',v===a&&!b&&'alone',v===b&&'e',b&&v>a&&v<b&&'mid'].filter(Boolean).join(' '));
+    c.type='button';c.dataset.v=v;c.setAttribute('aria-label',nice(v));c.setAttribute('aria-pressed',!!a&&v>=a&&v<=(b||a));c.append(el('b','',d));g.append(c);}
+  if(skip+n<36){const x=el('span');x.style.cssText='grid-column:1/-1;height:40px';g.append(x);} // immer sechs Wochen hoch, damit nichts springt
+}
+function turn(k){const t=ed.y*12+ed.m+k;if(t<FIRST*12||t>LAST*12+11)return;ed.y=Math.floor(t/12);ed.m=t%12;drawCal();}
+function openCal(which){
+  if(!$('cal').hidden&&ed.pick===which){$('cal').hidden=true;return check();}
+  document.activeElement?.blur();
+  ed.pick=which==='to'&&!ed.from?'from':which;
+  const v=(ed.pick==='to'&&ed.to)||ed.from,d=new Date();
+  if($('cal').hidden||v){ed.y=v?+v.slice(0,4):shown;ed.m=v?+v.slice(5,7)-1:d.getMonth();}
+  $('cal').hidden=false;drawCal();check();$('cal').scrollIntoView({block:'nearest'});
+}
+$('von').onclick=()=>openCal('from');$('bis').onclick=()=>openCal('to');
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+$('cm').onchange=$('cy').onchange=()=>{ed.y=+$('cy').value;ed.m=+$('cm').value;drawCal();};
+let sx=null,swiped=false;
+$('cal').addEventListener('pointerdown',e=>{sx=[e.clientX,e.clientY];swiped=false;});
+$('cal').addEventListener('pointerup',e=>{if(!sx)return;const x=e.clientX-sx[0],y=e.clientY-sx[1];sx=null;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.5){swiped=true;turn(x<0?1:-1);}});
+$('cal').addEventListener('pointercancel',()=>{sx=null;});
+$('grid').onclick=e=>{
+  const c=e.target.closest('button[data-v]');if(!c||swiped)return;const v=c.dataset.v;
+  if(ed.pick==='to'&&ed.from&&v>=ed.from){ed.to=v;ed.pick='from';}
+  else{ed.from=v;ed.to='';ed.pick='to';}
+  drawCal();check();$('grid').querySelector('[data-v="'+v+'"]')?.focus({preventScroll:true});
+};
+$('dots').onchange=()=>{if(!$('cal').hidden)drawCal();};
+
 function openEdit(t,isNew){
-  ed={id:t.id||null,auto:isNew||!t.code||t.code===autoCode(t.name),gap:len(t.from,t.to)-1,from:t.from};busy=false;
+  ed={id:t.id||null,auto:isNew||!t.code||t.code===autoCode(t.name,t.land),autoLand:isNew||t.land===autoLand(t.name),from:t.from,to:t.to,pick:'from'};busy=false;
   $('etitle').textContent=t.id?'Urlaub bearbeiten':'Neuer Urlaub';
-  $('ort').value=t.name;$('kurz').value=t.code;$('von').value=t.from;$('bis').value=t.to;$('f-'+t.color).checked=true;
-  $('von').min=$('bis').min=FIRST+'-01-01';$('von').max=$('bis').max=LAST+'-12-31';
-  $('del').hidden=!t.id;sure(false);$('err').hidden=true;check();openSheet($('edit'));
+  $('ort').value=t.name;$('kurz').value=t.code;$('land').value=t.land||'';
+  for(const i of document.querySelectorAll('#dots input'))i.checked=i.value===t.color;
+  $('cal').hidden=true;$('del').hidden=!t.id;sure(false);$('err').hidden=true;check();openSheet($('edit'));
 }
-function fresh(){
-  const y=new Date().getFullYear(),from=shown===y?today():shown+'-07-01',used=trips.slice(-6).map(t=>t.color);
-  return {name:'',code:'',color:Object.keys(COLORS).find(c=>!used.includes(c))||'blau',from,to:plus(from,6)};
-}
-$('add').onclick=()=>{openEdit(fresh(),true);$('ort').focus();};
+$('add').onclick=()=>openEdit({name:'',code:'',land:'',color:'',from:'',to:''},true);
 $('toedit').onclick=()=>{const t=trips.find(x=>x.id===current);closeSheet($('show'),true);if(t)openEdit(t);};
-$('ort').oninput=()=>{if(ed.auto)$('kurz').value=autoCode($('ort').value);check();};
+const guess=()=>{const n=$('ort').value;if(ed.autoLand)$('land').value=autoLand(n);if(ed.auto)$('kurz').value=autoCode(n,$('land').value);check();};
+$('ort').oninput=guess;
+$('land').onchange=()=>{ed.autoLand=false;guess();};
 $('kurz').oninput=()=>{ed.auto=!$('kurz').value.trim();};
-$('kurz').onblur=()=>{if(ed.auto)$('kurz').value=autoCode($('ort').value);};
-$('von').onchange=()=>{const a=$('von').value,b=$('bis').value;if(okDate(a)&&okDate(b)&&a>b)$('bis').value=plus(a,Math.max(0,ed.gap));ed.gap=okDate(a)&&okDate($('bis').value)?len(a,$('bis').value)-1:ed.gap;check();};
-$('bis').onchange=()=>{const a=$('von').value,b=$('bis').value;if(okDate(a)&&okDate(b)&&b>=a)ed.gap=len(a,b)-1;check();};
+$('kurz').onblur=()=>{if(ed.auto)guess();};
 for(const i of ['ort','kurz'])$(i).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}};
 const fail=()=>{$('err').textContent='Das hat nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal.';$('err').hidden=false;$('err').scrollIntoView({block:'nearest'});};
 async function run(job){if(busy)return false;busy=true;$('err').hidden=true;check();try{await job();return true;}catch(e){fail();return false;}finally{busy=false;check();}}
 $('form').onsubmit=async e=>{
   e.preventDefault();if($('save').disabled)return;
   const name=$('ort').value.trim();
-  const t={id:ed.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8),name,code:$('kurz').value.trim().toUpperCase()||autoCode(name),color:color(),from:$('von').value,to:$('bis').value};
+  const t={id:ed.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8),name,code:$('kurz').value.trim().toUpperCase()||autoCode(name,$('land').value),land:$('land').value,color:color()||free(),from:ed.from,to:ed.to};
   ed.id=t.id; // ein zweiter Versuch legt keinen doppelten Eintrag an
   if(await run(()=>store.put(t))){document.activeElement?.blur();closeSheet($('edit'));const y=+t.from.slice(0,4),z=+t.to.slice(0,4);if(shown<y||shown>z)goto(y,Math.abs(y-shown)<3);}
 };
@@ -401,8 +475,8 @@ document.addEventListener('visibilitychange',()=>{
 setTrips(cache.read());
 if(hosted){dbReady=connect();dbReady.catch(offline);}else{loaded=true;hint();}
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({shown,edit:$('edit').open&&$('edit').classList.contains('on')?{id:ed.id,auto:ed.auto,name:$('ort').value,code:$('kurz').value,color:color(),from:$('von').value,to:$('bis').value}:null}));
-const resume=d=>{if(d?.shown)goto(d.shown);if(d?.edit&&okDate(d.edit.from)&&okDate(d.edit.to)){openEdit(d.edit,!d.edit.id);ed.auto=d.edit.auto;}};
+hot?.snapshot?.(()=>({shown,edit:$('edit').open&&$('edit').classList.contains('on')?{id:ed.id,auto:ed.auto,autoLand:ed.autoLand,name:$('ort').value,code:$('kurz').value,land:$('land').value,color:color(),from:ed.from,to:ed.to}:null}));
+const resume=d=>{if(d?.shown)goto(d.shown);if(d?.edit){openEdit({land:'',...d.edit},!d.edit.id);ed.auto=d.edit.auto;ed.autoLand=d.edit.autoLand;}};
 if(hot?.ready)hot.ready(resume);else resume(hot?.data);
 }
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
