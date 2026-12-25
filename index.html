@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Urlaubskalender</title>
+<meta name="claude:search" content="Ein Jahreskalender im Stil der iPhone-Kalender-App, der Urlaube als farbige Balken mit dem Ortsnamen zeigt. Jedes Jahr füllt einen Bildschirm, Scrollen wechselt das Jahr. Urlaube lassen sich mit Ort, Kürzel, Zeitraum und Farbe eintragen, bearbeiten und löschen. Auch: Ferienkalender, Reisekalender, Jahresübersicht, vacation year planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Urlaub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--red:light-dark(#d70015,#ff453a);--today:#e0352f;
+--glass:light-dark(rgba(255,255,255,.72),rgba(44,44,46,.72));
+--edge:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.16));--shade:light-dark(rgba(0,0,0,.14),transparent);
+--sheet:light-dark(#f2f2f7,#1c1c1e);--card:light-dark(#fff,#2c2c2e);--fill:light-dark(#e5e5ea,#3a3a3c);
+--sep:light-dark(#d1d1d6,#48484a);--grab:light-dark(#c7c7cc,#5a5a5e);--sec:light-dark(#636366,#aeaeb2);--scrim:light-dark(rgba(0,0,0,.2),rgba(0,0,0,.45));
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.blau{--f:light-dark(#c9e3ff,#0b5ab5);--t:light-dark(#00479c,#e3f1ff);--d:light-dark(#007aff,#0a84ff)}
+.orange{--f:light-dark(#ffddb8,#9c5000);--t:light-dark(#823800,#ffebd6);--d:light-dark(#ff9500,#ff9f0a)}
+.petrol{--f:light-dark(#bdeef3,#08727d);--t:light-dark(#00545c,#daf9fc);--d:light-dark(#30b0c7,#40c8e0)}
+.lila{--f:light-dark(#ebd3fb,#7b37ae);--t:light-dark(#6a1b92,#f5e6ff);--d:light-dark(#af52de,#bf5af2)}
+.pink{--f:light-dark(#ffcfdf,#aa2b5a);--t:light-dark(#96123f,#ffe6ee);--d:light-dark(#ff2d6f,#ff4f87)}
+.gruen{--f:light-dark(#c5efd0,#1a7439);--t:light-dark(#12572a,#dffae6);--d:light-dark(#34c759,#30d158)}
+.gelb{--f:light-dark(#ffea99,#7c6400);--t:light-dark(#5e4800,#fff5cc);--d:light-dark(#ffcc00,#ffd60a)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:17px/22px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:active{opacity:.6}
+:focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
+
+/* Jahresansicht: 1em entspricht 10 pt auf dem iPhone Pro Max */
+#years{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-user-select:none;user-select:none;outline-offset:-3px}
+#years::-webkit-scrollbar{display:none}
+#years>section{height:100%;scroll-snap-align:start;overflow:hidden;contain:strict}
+.year{position:relative;width:calc(var(--cols)*13.84em + 2.5em);margin:0 auto;font-size:var(--em)}
+.year h2{margin:0;font-size:3em;line-height:1.2;text-align:center;font-weight:700}
+.now{color:var(--red)}
+.month{position:absolute;width:11.8em;height:15.2em}
+.month h3{position:absolute;left:.25em;top:0;margin:0;font-size:1.6em;line-height:1.25;font-weight:600;letter-spacing:-.012em}
+.month span,.month button{position:absolute;height:1.7em;line-height:1.7em;text-align:center;white-space:nowrap}
+.month span{width:1.7em;font-weight:500;pointer-events:none}
+.month button{background:var(--f);width:auto}
+.month .in{color:var(--t);font-weight:600}
+.month .name{width:auto;color:var(--t);font-weight:700}
+.month .name b{font-size:1.05em;font-weight:700}
+.month .name.xs b{font-size:.78em}
+.month .today{background:var(--today);color:#fff;font-weight:700;border-radius:50%}
+
+#top{position:fixed;inset:0 0 auto;height:var(--st);pointer-events:none;background:linear-gradient(var(--bg) 55%,transparent)}
+#add{position:fixed;right:max(20px,env(safe-area-inset-right,0px));top:var(--addtop,20px);width:var(--addsize,48px);height:var(--addsize,48px);border-radius:50%;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 0 0 .5px var(--edge),0 6px 24px var(--shade)}
+svg{display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hint{position:fixed;left:50%;bottom:calc(var(--sb) + 18px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:11px 18px;border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 0 0 .5px var(--edge),0 6px 24px var(--shade);font-size:15px;line-height:20px;text-align:center}
+[hidden]{display:none!important}
+
+dialog{position:fixed;inset:auto 0 var(--kb,0px);width:100%;max-width:520px;max-height:calc(100% - var(--kb,0px) - var(--st) - 8px);margin:0 auto;padding:0 16px;border:0;background:var(--sheet);color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 0 0 .5px var(--edge);transform:translateY(calc(100% + 20px));transition:transform .38s cubic-bezier(.32,.72,0,1)}
+dialog::backdrop{background:var(--scrim);opacity:0;transition:opacity .3s}
+dialog.on{transform:none}dialog.on::backdrop{opacity:1}
+#edit{border-radius:38px 38px 0 0;padding-bottom:calc(max(var(--sb),12px) + 8px)}
+#show{width:calc(100% - 16px);bottom:max(8px,calc(var(--sb) - 14px));border-radius:46px;padding-bottom:16px}
+.bar{position:sticky;top:0;z-index:1;margin:0 -16px;padding:18px 16px 12px;background:var(--sheet);display:flex;justify-content:space-between;align-items:center;touch-action:none;cursor:grab}
+.bar::before{content:"";position:absolute;left:50%;top:7px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--grab)}
+.bar h2{margin:0;font-size:17px;font-weight:600}
+.round{width:44px;height:44px;border-radius:50%;background:var(--fill)}
+.ok{background:#e8403b;color:#fff}.ok:disabled{background:var(--fill);color:var(--sec);opacity:1}
+.pill{height:44px;padding:0 17px;border-radius:22px;background:var(--fill);font-weight:500}
+.card{margin:0 0 16px;padding:0 18px;border-radius:26px;background:var(--card)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.row+.row{border-top:.5px solid var(--sep)}
+.row span,.row dd{margin:0;color:var(--sec)}
+input{font:inherit;color:inherit;border:0;background:none;padding:0;border-radius:0;-webkit-appearance:none;appearance:none}
+#ort{display:block;width:100%;height:60px;margin:0 0 16px;padding:0 18px;border-radius:26px;background:var(--card);font-size:22px;font-weight:600;letter-spacing:-.01em}
+#ort:focus-visible,#kurz:focus-visible{outline:0}
+::placeholder{color:var(--sec);opacity:1}
+#kurz{width:120px;height:44px;text-align:right;text-transform:uppercase}#kurz::placeholder{text-transform:none}
+input[type=date]{height:36px;padding:0 13px;border-radius:18px;background:var(--fill);text-align:center}
+input[type=date]::-webkit-date-and-time-value{margin:0;text-align:center}
+input[type=date].bad{color:var(--red);text-decoration:line-through}
+.dots{display:flex;justify-content:space-between;padding:8px 10px;border-radius:32px}
+.dots label{position:relative;width:44px;height:44px;cursor:pointer}
+.dots input{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:50%;border:2.5px solid transparent;background:var(--d) content-box;padding:4px;cursor:pointer}
+.dots input:checked{border-color:var(--ink)}
+#del{width:100%;height:52px;border-radius:26px;background:var(--card);color:var(--red);margin:0 0 16px}
+#del.sure{background:#d7302b;color:#fff;font-weight:600}
+#err{margin:0 6px 14px;color:var(--red);font-size:15px;line-height:20px}
+#show h2{display:flex;align-items:center;gap:11px;margin:8px 6px 16px;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.007em;overflow-wrap:anywhere}
+#show h2 i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--d)}
+#show dl{margin:0;border-radius:30px}
+@media(hover:none){input:focus-visible{outline:0}}
+@media(prefers-reduced-motion:reduce){dialog{transition:opacity .2s;transform:none;opacity:0}dialog.on{opacity:1}}
+@media(prefers-reduced-transparency:reduce){#add,#hint{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+</head>
+<body>
+<main id="years" tabindex="0" aria-label="Jahresübersicht"></main>
+<div id="top"></div>
+<button id="add" aria-label="Urlaub hinzufügen"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18M1 10h18"/></svg></button>
+<p id="hint" role="status" hidden></p>
+
+<dialog id="show" aria-labelledby="sname">
+<div class="bar"><button class="round" data-close aria-label="Schließen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.500l11 11M13.500 2.500l-11 11"/></svg></button><button class="pill" id="toedit">Bearbeiten</button></div>
+<h2><i id="sdot"></i><span id="sname"></span></h2>
+<dl class="card">
+<div class="row"><dt>Beginn</dt><dd id="sfrom"></dd></div>
+<div class="row"><dt>Ende</dt><dd id="sto"></dd></div>
+<div class="row"><dt>Dauer</dt><dd id="slen"></dd></div>
+</dl>
+</dialog>
+
+<dialog id="edit" aria-labelledby="etitle">
+<form id="form" novalidate autocomplete="off">
+<div class="bar"><button type="button" class="round" data-close aria-label="Abbrechen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 2.500l11 11M13.500 2.500l-11 11"/></svg></button><h2 id="etitle"></h2><button class="round ok" id="save" aria-label="Sichern"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true" style="stroke-width:2.200"><path d="M2 8.500l5 5L16 2"/></svg></button></div>
+<input id="ort" aria-label="Ort" placeholder="Ort" maxlength="60" enterkeyhint="done" autocapitalize="words" spellcheck="false">
+<div class="card">
+<div class="row"><label for="kurz">Kürzel</label><input id="kurz" maxlength="3" placeholder="Automatisch" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></div>
+<div class="row"><label for="von">Beginn</label><input id="von" type="date" required></div>
+<div class="row"><label for="bis">Ende</label><input id="bis" type="date" required></div>
+<div class="row">Dauer<span id="len"></span></div>
+</div>
+<div class="card dots" id="dots" role="radiogroup" aria-label="Farbe"></div>
+<p id="err" role="alert" hidden></p>
+<button type="button" id="del" hidden>Urlaub löschen</button>
+</form>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const M=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const COLORS={blau:'Blau',orange:'Orange',petrol:'Petrol',lila:'Lila',pink:'Pink',gruen:'Grün',gelb:'Gelb'};
+const FIRST=1950,LAST=2100;
+
+/* ---------- Datum: überall Text in der Form JJJJ-MM-TT ---------- */
+const p2=n=>String(n).padStart(2,'0');
+const iso=(y,m,d)=>y+'-'+p2(m+1)+'-'+p2(d);
+const today=()=>{const d=new Date();return iso(d.getFullYear(),d.getMonth(),d.getDate());};
+const num=s=>{const [y,m,d]=s.split('-');return Date.UTC(+y,m-1,+d)/864e5;};
+const plus=(s,n)=>{const d=new Date((num(s)+n)*864e5);return iso(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());};
+const len=(a,b)=>num(b)-num(a)+1;
+const days=n=>n+(n===1?' Tag':' Tage');
+const nice=s=>new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(num(s)*864e5));
+const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&+s.slice(0,4)>=FIRST&&+s.slice(0,4)<=LAST;
+
+/* ---------- Kürzel: deutsche Orte nach Autokennzeichen, sonst Land ---------- */
+const PLACES={
+HH:'Hamburg',B:'Berlin',M:'München',K:'Köln',F:'Frankfurt',D:'Düsseldorf',S:'Stuttgart',DD:'Dresden',L:'Leipzig',HB:'Bremen,Bremerhaven',H:'Hannover',N:'Nürnberg',DO:'Dortmund',E:'Essen',DU:'Duisburg',BO:'Bochum',BN:'Bonn',MS:'Münster',KA:'Karlsruhe',MA:'Mannheim',A:'Augsburg',WI:'Wiesbaden',AC:'Aachen',KI:'Kiel',HL:'Lübeck,Travemünde',HRO:'Rostock,Warnemünde',HWI:'Wismar',SN:'Schwerin',MD:'Magdeburg',EF:'Erfurt',WE:'Weimar',J:'Jena',P:'Potsdam',MZ:'Mainz',SB:'Saarbrücken',FR:'Freiburg',HD:'Heidelberg',R:'Regensburg',WÜ:'Würzburg',BA:'Bamberg',BT:'Bayreuth',PA:'Passau',UL:'Ulm',KN:'Konstanz,Bodensee',FN:'Friedrichshafen',LI:'Lindau',TR:'Trier',KO:'Koblenz',KS:'Kassel',GÖ:'Göttingen',BS:'Braunschweig',WOB:'Wolfsburg',OS:'Osnabrück',OL:'Oldenburg',BI:'Bielefeld',PB:'Paderborn',NF:'Sylt,Amrum,Föhr,Husum,St. Peter-Ording,Sankt Peter-Ording',VR:'Rügen,Binz,Sellin,Stralsund,Hiddensee,Zingst,Darß,Fischland',VG:'Usedom,Heringsdorf,Zinnowitz',OH:'Fehmarn,Timmendorfer Strand,Scharbeutz,Grömitz',AUR:'Norderney,Juist,Baltrum',LER:'Borkum',WTM:'Langeoog,Spiekeroog',FRI:'Wangerooge',CUX:'Cuxhaven',PI:'Helgoland',FL:'Flensburg',GAP:'Garmisch,Garmisch-Partenkirchen,Zugspitze',BGL:'Berchtesgaden,Königssee',OA:'Oberstdorf,Allgäu',OAL:'Füssen,Neuschwanstein',GS:'Goslar',HZ:'Harz,Wernigerode,Quedlinburg',PIR:'Sächsische Schweiz',LDS:'Spreewald',MSE:'Müritz,Waren,Mecklenburgische Seenplatte',HSK:'Winterberg,Sauerland',
+AT:'Wien,Salzburg,Innsbruck,Graz,Linz,Tirol,Zillertal,Mayrhofen,Kitzbühel,Sölden,Ischgl,Kärnten,Steiermark,Vorarlberg,Zell am See,Kaprun,Hallstatt,Bad Gastein,Schladming,Stubaital,Ötztal,Wörthersee',
+CH:'Zürich,Genf,Basel,Bern,Luzern,Zermatt,Davos,St. Moritz,Interlaken,Lugano,Tessin,Lausanne,Arosa,Grindelwald',
+IT:'Rom,Mailand,Venedig,Florenz,Neapel,Südtirol,Toskana,Gardasee,Sardinien,Sizilien,Bozen,Meran,Verona,Bologna,Pisa,Turin,Amalfi,Amalfiküste,Capri,Ischia,Elba,Apulien,Bari,Palermo,Catania,Comer See,Lago Maggiore,Dolomiten,Rimini,Cinque Terre,Triest,Genua,Kalabrien,Umbrien,Gröden,Lecce,Siena,Jesolo,Bibione,Caorle',
+ES:'Mallorca,Ibiza,Menorca,Formentera,Teneriffa,Gran Canaria,Fuerteventura,Lanzarote,La Palma,La Gomera,El Hierro,Kanaren,Kanarische Inseln,Balearen,Barcelona,Madrid,Valencia,Sevilla,Malaga,Málaga,Granada,Andalusien,Costa Brava,Costa Blanca,Costa del Sol,Alicante,Bilbao,San Sebastian,San Sebastián,Palma,Marbella,Cadiz,Cádiz,Cordoba,Jakobsweg,Santiago de Compostela',
+PT:'Lissabon,Porto,Algarve,Madeira,Azoren,Faro,Lagos,Funchal,Sintra,Albufeira',
+FR:'Paris,Nizza,Marseille,Lyon,Bordeaux,Straßburg,Elsass,Colmar,Provence,Côte d’Azur,Côte d\'Azur,Cannes,Korsika,Bretagne,Normandie,Toulouse,Montpellier,Avignon,Chamonix,Saint-Tropez,Disneyland',
+GR:'Kreta,Rhodos,Korfu,Kos,Santorin,Santorini,Mykonos,Athen,Naxos,Paros,Zakynthos,Kefalonia,Lefkada,Thassos,Chalkidiki,Thessaloniki,Samos,Peloponnes,Karpathos,Milos,Heraklion,Skiathos',
+HR:'Istrien,Dubrovnik,Split,Zadar,Zagreb,Pula,Rovinj,Krk,Hvar,Brac,Makarska,Rab,Dalmatien,Porec,Opatija',
+SI:'Ljubljana,Bled,Piran',TR:'Antalya,Istanbul,Side,Alanya,Bodrum,Belek,Kemer,Kappadokien,Izmir,Marmaris,Fethiye',
+NL:'Amsterdam,Rotterdam,Den Haag,Zeeland,Texel,Utrecht,Maastricht,Domburg,Renesse,Zandvoort,Scheveningen,Holland,Ameland,Egmond,Bergen aan Zee',
+BE:'Brüssel,Brügge,Antwerpen,Gent,Ostende',LU:'Luxemburg Stadt',GB:'London,Edinburgh,Schottland,England,Wales,Cornwall,Manchester,Liverpool,Großbritannien,Oxford,Glasgow,Isle of Skye',IE:'Dublin,Galway,Cork',
+DK:'Kopenhagen,Bornholm,Aarhus,Rømø,Römö,Jütland,Blåvand,Blavand,Fanø,Legoland,Billund,Seeland,Hvide Sande,Søndervig,Fünen',SE:'Stockholm,Göteborg,Malmö,Småland,Smaland,Gotland,Öland,Schonen',NO:'Oslo,Bergen,Lofoten,Tromsø,Tromsö,Nordkap,Fjorde,Trondheim,Spitzbergen',FI:'Helsinki,Lappland,Rovaniemi',IS:'Reykjavik,Reykjavík',
+PL:'Warschau,Krakau,Danzig,Breslau,Posen,Kolberg,Masuren,Swinemünde,Zakopane,Stettin',CZ:'Prag,Brünn,Karlsbad,Tschechische Republik,Riesengebirge',SK:'Bratislava,Hohe Tatra',HU:'Budapest,Balaton,Plattensee',RO:'Bukarest,Siebenbürgen',BG:'Sofia,Goldstrand,Sonnenstrand,Varna,Burgas',EE:'Tallinn',LV:'Riga',LT:'Vilnius',ME:'Budva,Kotor',AL:'Tirana,Saranda,Ksamil',MT:'Valletta,Gozo',CY:'Paphos,Larnaka,Ayia Napa,Limassol',RS:'Belgrad',BA2:'Sarajevo,Mostar',
+EG:'Hurghada,Marsa Alam,Sharm El Sheikh,Scharm El-Scheich,Kairo,Luxor,El Gouna,Makadi Bay,Assuan',TN:'Djerba,Hammamet,Sousse',MA2:'Marrakesch,Agadir,Casablanca,Fès,Fes,Essaouira',CV:'Kap Verde,Sal,Boa Vista',TZ:'Sansibar,Serengeti,Kilimandscharo',ZA:'Kapstadt,Johannesburg,Garden Route,Krüger',KE:'Mombasa,Nairobi,Diani',NA:'Windhuk,Swakopmund',
+US:'USA,New York,Florida,Miami,Orlando,Los Angeles,San Francisco,Las Vegas,Kalifornien,Hawaii,Chicago,Boston,Washington,Key West,New Orleans,Texas,San Diego,Seattle,Grand Canyon,Yellowstone',CA:'Toronto,Vancouver,Montreal,Québec,Quebec,Banff,Calgary',MX:'Cancun,Cancún,Tulum,Playa del Carmen,Mexiko-Stadt,Yucatan',DO2:'Punta Cana,Dom Rep,Dom. Rep.,DomRep,Puerto Plata',CU:'Havanna,Varadero',BR:'Rio,Rio de Janeiro,São Paulo',AR:'Buenos Aires,Patagonien',PE:'Lima,Cusco,Machu Picchu',CR:'San José',CL:'Santiago de Chile',
+AE:'Dubai,Abu Dhabi,VAE,Ras Al Khaimah',OM:'Maskat,Salalah',QA:'Doha',JO:'Amman,Petra',IL:'Tel Aviv,Jerusalem',TH:'Bangkok,Phuket,Koh Samui,Krabi,Chiang Mai,Koh Phangan,Koh Lanta,Khao Lak,Koh Tao,Koh Chang,Pattaya',ID:'Bali,Lombok,Jakarta,Ubud',VN:'Hanoi,Ho-Chi-Minh-Stadt,Saigon,Phu Quoc,Hoi An',LK:'Colombo',IN:'Goa,Delhi,Mumbai,Kerala',MY:'Kuala Lumpur,Langkawi,Penang,Borneo',JP:'Tokio,Kyoto,Osaka,Okinawa',KR:'Seoul',CN:'Peking,Shanghai',PH:'Manila,Palawan,Cebu',KH:'Siem Reap,Angkor Wat',NP:'Kathmandu',MV:'Male,Malediven',MU:'Mauritius',RE:'Réunion',AU:'Sydney,Melbourne,Brisbane,Perth,Cairns',NZ:'Auckland,Queenstown',PF:'Tahiti,Bora Bora'};
+const key=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+let codes=null;
+function codeMap(){
+  if(codes)return codes;codes=new Map();
+  try{const dn=new Intl.DisplayNames(['de'],{type:'region',fallback:'none'});
+    for(let a=65;a<91;a++)for(let b=65;b<91;b++){const c=String.fromCharCode(a,b);let n;try{n=dn.of(c);}catch{}if(n&&n!==c&&!codes.has(key(n)))codes.set(key(n),c);}
+  }catch{}
+  for(const [c,names] of Object.entries(PLACES))for(const n of names.split(','))codes.set(key(n),c.replace('2',''));
+  return codes;
+}
+function autoCode(name){
+  const m=codeMap(),k=key(name);if(!k)return '';
+  if(m.has(k))return m.get(k);
+  const parts=k.split(/\s*[,&/+(){}–]\s*|\s+und\s+|\s+-\s+/).filter(Boolean);
+  for(const p of parts)if(m.has(p))return m.get(p);
+  const w=k.split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>2);
+  for(let n=Math.min(3,w.length);n>0;n--)for(let i=0;i+n<=w.length;i++){const p=w.slice(i,i+n).join(' ');if(m.has(p))return m.get(p);}
+  return k.replace(/[^\p{L}\p{N}]/gu,'').slice(0,2).toUpperCase();
+}
+
+/* ---------- Speicher: Claude-Konto, sonst nur dieses Gerät ---------- */
+const LS='urlaubskalender.v1';
+let trips=[],loaded=false;
+const clean=(id,d)=>d&&typeof d.name==='string'&&okDate(d.from||'')&&okDate(d.to||'')&&d.from<=d.to?{id:String(id),name:d.name,code:String(d.code||''),color:Object.hasOwn(COLORS,d.color)?d.color:'blau',from:d.from,to:d.to}:null;
+const fields=({name,code,color,from,to})=>({name,code,color,from,to});
+const cache={read(){try{return (JSON.parse(localStorage.getItem(LS))||[]).map(t=>clean(t.id,t)).filter(Boolean);}catch{return [];}},
+  write(l){localStorage.setItem(LS,JSON.stringify(l));}};
+const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
+const hosted=typeof window.claude?.use==='function';
+let col='',dbReady=null;
+function setTrips(l){trips=l.sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:a.to<b.to?1:-1);redraw();hint();}
+async function connect(){
+  const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+  if(!db||!user)throw new Error('kein Speicher');
+  const id=await user.id();if(!id)throw new Error('nicht angemeldet');
+  col='data/users/'+id;
+  db.collection(col).onSnapshot(s=>{
+    if(s.metadata?.fromCache&&!s.docs.length)return;
+    loaded=true;const l=s.docs.map(d=>clean(d.id,d.data())).filter(Boolean);
+    try{cache.write(l);}catch{}
+    setTrips(l);
+  },()=>offline());
+  return db;
+}
+const store={
+  async put(t){
+    if(hosted){const db=await within(dbReady,12000);await within(db.doc(col+'/'+t.id).set(fields(t)),12000);}
+    const l=trips.filter(x=>x.id!==t.id).concat(t);
+    try{cache.write(l);}catch(e){if(!hosted)throw e;}
+    setTrips(l);
+  },
+  async del(id){
+    if(hosted){const db=await within(dbReady,12000);await within(db.doc(col+'/'+id).delete(),12000);}
+    const l=trips.filter(x=>x.id!==id);
+    try{cache.write(l);}catch(e){if(!hosted)throw e;}
+    setTrips(l);
+  }
+};
+let off=false;
+function offline(){off=true;hint();}
+function hint(){
+  const h=$('hint');
+  if(off&&!loaded){h.textContent='Deine Urlaube konnten nicht geladen werden. Bitte öffne die App neu.';h.hidden=false;}
+  else if(loaded&&!trips.length){h.textContent='Tippe auf +, um deinen ersten Urlaub einzutragen.';h.hidden=false;}
+  else h.hidden=true;
+}
+
+/* ---------- Jahresansicht ---------- */
+const root=$('years'),PX=1.67,TOP=3;
+let PY=2.01,GAP=0; // Zeilenabstand und Luft zwischen den Monaten, wachsen mit der Bildschirmhöhe
+const pen=document.createElement('canvas').getContext('2d');
+const width=(s,px=10.5)=>{pen.font='700 '+px+'px '+getComputedStyle(document.body).fontFamily;return pen.measureText(s).width/10;};
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
+const at=(e,x,y,w)=>{e.style.left=x+'em';e.style.top=y+'em';if(w)e.style.width=w+'em';return e;};
+
+function month(y,m,cols){
+  const now=today(),box=el('div','month'),skip=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+  at(box,2.1+(m%cols)*13.84,5+GAP*.5+Math.floor(m/cols)*(4.19+6*PY+GAP));
+  box.dataset.m=y+'-'+p2(m+1);
+  box.append(el('h3',now.startsWith(box.dataset.m)?'now':'',M[m]));
+  const a=iso(y,m,1),b=iso(y,m,n),here=trips.filter(t=>t.from<=b&&t.to>=a);
+  // Jeder Tag gehört höchstens einem Urlaub: dem, der zuletzt begonnen hat
+  const owner=[];for(let d=1;d<=n;d++){const v=iso(y,m,d);for(const t of here)if(v>=t.from&&v<=t.to)owner[d]=t;}
+  const hide=new Set();
+  for(const t of here){
+    const segs=[];
+    for(let d=1;d<=n;d++){if(owner[d]!==t)continue;
+      const c=(skip+d-1)%7,r=Math.floor((skip+d-1)/7),l=segs[segs.length-1];
+      if(l&&l.r===r&&l.d+l.k===d)l.k++;else segs.push({r,c,d,k:1});}
+    if(!segs.length)continue;
+    const starts=s=>iso(y,m,s.d)===t.from||(s.d>1&&owner[s.d-1]!==t);
+    const ends=s=>{const e=s.d+s.k-1;return iso(y,m,e)===t.to||(e<n&&owner[e+1]!==t);};
+    // Name dorthin, wo Platz ist; erster und letzter Tag bleiben möglichst lesbar
+    let best=null;const code=t.code||autoCode(t.name);
+    for(const [txt,need,xs] of [[t.name,width(t.name)+.3],[code,width(code)],[code,0,true]]){
+      if(best)break;
+      for(const s of segs)for(const [i,j] of [[1,1],[1,0],[0,1],[0,0]]){
+        if((i&&!starts(s))||(j&&!ends(s)))continue;
+        const k=s.k-i-j;if(k<1||k*PX<need+(txt===code&&(i||j)?.6:0)||(xs&&(i||j)))continue;
+        const score=k-(starts(s)&&!i?20:0)-(ends(s)&&!j?20:0)-(now>=iso(y,m,s.d+i)&&now<=iso(y,m,s.d+i+k-1)?100:0);
+        if(!best||score>best.score)best={s,i,k,score,txt,xs};}}
+    segs.forEach((s,i)=>{
+      const g=el('button',t.color),l=starts(s)?'.85em':'.3em',e=ends(s)?'.85em':'.3em';
+      at(g,s.c*PX,TOP+s.r*PY,s.k*PX+.03);g.style.borderRadius=[l,e,e,l].join(' ');g.dataset.id=t.id;
+      if(i){g.tabIndex=-1;g.setAttribute('aria-hidden','true');}
+      else g.setAttribute('aria-label',t.name+', '+nice(t.from)+' bis '+nice(t.to));
+      box.append(g);});
+    if(best){const {s,i,k,txt,xs}=best,e=el('span','name '+t.color+(xs?' xs':''));e.append(el('b','',txt));
+      box.append(at(e,(s.c+i)*PX,TOP+s.r*PY,k*PX));for(let q=0;q<k;q++)hide.add(s.d+i+q);}
+  }
+  for(let d=1;d<=n;d++){
+    const isNow=iso(y,m,d)===now;if(hide.has(d))continue;
+    const i=skip+d-1,t=owner[d];
+    box.append(at(el('span',isNow?'today':t?'in '+t.color:'',d),(i%7)*PX,TOP+Math.floor(i/7)*PY));}
+  return box;
+}
+const live=new Set();
+function draw(sec){
+  const y=+sec.dataset.y,box=el('div','year'),h=el('h2',today().startsWith(y+'-')?'now':'',y);
+  box.append(h);for(let m=0;m<12;m++)box.append(month(y,m,cols));
+  sec.replaceChildren(box);
+}
+const redraw=()=>live.forEach(draw);
+for(let y=FIRST;y<=LAST;y++){const s=el('section');s.dataset.y=y;s.setAttribute('aria-label',y);root.append(s);}
+const near=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){if(!live.has(e.target)){live.add(e.target);draw(e.target);}}
+  else if(live.delete(e.target))e.target.replaceChildren();}),{root,rootMargin:'120% 0px'});
+
+let cols=3,shown=new Date().getFullYear(),W=0,H=0;
+const goto=(y,smooth)=>{shown=y;root.scrollTo({top:(y-FIRST)*root.clientHeight,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});};
+const inset=()=>{const p=el('div');p.style.cssText='position:fixed;visibility:hidden;padding-top:var(--st);padding-bottom:var(--sb)';document.body.append(p);const c=getComputedStyle(p),r=[parseFloat(c.paddingTop)||0,parseFloat(c.paddingBottom)||0];p.remove();return r;};
+function layout(){
+  const w=root.clientWidth,h=root.clientHeight;if(!w||!h||(w===W&&h===H))return;W=w;H=h;
+  const [t,b]=inset(),top=t+(h-t<720?4:10),free=h-top-Math.max(b,10),c=w>h*1.25&&h<600?6:3,rows=12/c;
+  // Breite bestimmt die Größe; übrige Höhe geht erst in die Zeilen, dann zwischen die Monate
+  const tall=3.5+rows*16.25,em=Math.min(w/(c*13.84+2.5),free/tall,15),spare=Math.max(0,free/em-tall);
+  const py=2.01+Math.min(.34,spare*.5/(rows*6)),gap=Math.min(3.6,(spare-(py-2.01)*rows*6)/(rows-.5));
+  const rest=(spare-(py-2.01)*rows*6-gap*(rows-.5))*em,y=top+rest*.4,z=em<9.5&&c===3?40:48;
+  const st=document.documentElement.style;
+  st.setProperty('--em',em+'px');st.setProperty('--cols',c);st.setProperty('--addsize',z+'px');
+  st.setProperty('--addtop',Math.max(t+4,y+1.8*em-z/2)+'px');
+  pad.textContent='.year{top:'+y+'px}';
+  if(c!==cols||py!==PY||gap!==GAP){cols=c;PY=py;GAP=gap;redraw();}
+  goto(shown);
+}
+const pad=document.head.appendChild(el('style'));
+new ResizeObserver(layout).observe(root);
+layout();goto(shown);
+document.querySelectorAll('#years>section').forEach(s=>near.observe(s));
+let calm=0;
+root.addEventListener('scroll',()=>{clearTimeout(calm);calm=setTimeout(()=>{if(root.clientHeight===H)shown=FIRST+Math.round(root.scrollTop/H);},120);},{passive:true});
+root.addEventListener('keydown',e=>{const s={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];if(s){e.preventDefault();goto(Math.min(LAST,Math.max(FIRST,shown+s)),true);}});
+
+// Tippen: Balken direkt, sonst der nächstgelegene Urlaub im Monat
+root.addEventListener('click',e=>{
+  const g=e.target.closest('button[data-id]');if(g)return openShow(g.dataset.id);
+  const box=e.target.closest('.month');if(!box)return;
+  let hit=null,min=1e9;
+  for(const b of box.querySelectorAll('button[data-id]')){const r=b.getBoundingClientRect(),dx=Math.max(r.left-e.clientX,0,e.clientX-r.right),dy=Math.max(r.top-e.clientY,0,e.clientY-r.bottom),q=dx*dx+dy*dy;if(q<min){min=q;hit=b;}}
+  if(hit)openShow(hit.dataset.id);
+});
+
+/* ---------- Karten (Sheets) ---------- */
+function openSheet(d){clearTimeout(d.t);d.style.transform='';if(!d.open)d.showModal();d.scrollTop=0;d.offsetHeight;d.classList.add('on');}
+function closeSheet(d,fast){if(!d.open)return;d.classList.remove('on');d.style.transform='';clearTimeout(d.t);if(fast)d.close();else d.t=setTimeout(()=>d.close(),380);}
+for(const d of [$('show'),$('edit')]){
+  d.addEventListener('cancel',e=>{e.preventDefault();closeSheet(d);});
+  d.addEventListener('click',e=>{if(e.target.closest('[data-close]'))return closeSheet(d);
+    if(e.target===d){const r=d.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right||e.clientY>r.bottom)if(d.id==='show')closeSheet(d);}});
+  const bar=d.querySelector('.bar');let y0=null,pts=[];
+  bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;pts=[[e.timeStamp,y0]];bar.setPointerCapture(e.pointerId);d.style.transition='none';});
+  bar.addEventListener('pointermove',e=>{if(y0===null)return;const q=e.clientY-y0;pts.push([e.timeStamp,e.clientY]);if(pts.length>5)pts.shift();d.style.transform='translateY('+(q>0?q:0)+'px)';});
+  const up=e=>{if(y0===null)return;const q=e.clientY-y0,[t0,p0]=pts[0],v=(e.clientY-p0)/Math.max(e.timeStamp-t0,1);y0=null;d.offsetHeight;d.style.transition='';
+    if(e.type==='pointerup'&&q>8&&q+v*300>d.offsetHeight*.45)closeSheet(d);else d.style.transform='';};
+  bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
+}
+if(window.visualViewport){const kb=()=>document.documentElement.style.setProperty('--kb',Math.max(0,Math.round(innerHeight-visualViewport.height-visualViewport.offsetTop))+'px');visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb);}
+
+let current=null;
+function openShow(id){
+  const t=trips.find(x=>x.id===id);if(!t)return;current=id;
+  $('sdot').className=t.color;$('sname').textContent=t.name;$('sfrom').textContent=nice(t.from);$('sto').textContent=nice(t.to);$('slen').textContent=days(len(t.from,t.to));
+  openSheet($('show'));
+}
+
+let ed={id:null,auto:true},busy=false;
+const color=()=>document.querySelector('#dots input:checked')?.value||'blau';
+$('dots').innerHTML=Object.entries(COLORS).map(([k,n])=>'<label class="'+k+'"><input type="radio" name="farbe" id="f-'+k+'" value="'+k+'" aria-label="'+n+'"></label>').join('');
+function check(){
+  const a=$('von').value,b=$('bis').value,ok=okDate(a)&&okDate(b),good=ok&&a<=b;
+  $('len').textContent=good?days(len(a,b)):ok?'Ende liegt vor dem Beginn':'';
+  $('bis').classList.toggle('bad',ok&&a>b);
+  $('save').disabled=busy||!good||!$('ort').value.trim();
+}
+function openEdit(t,isNew){
+  ed={id:t.id||null,auto:isNew||!t.code||t.code===autoCode(t.name),gap:len(t.from,t.to)-1,from:t.from};busy=false;
+  $('etitle').textContent=t.id?'Urlaub bearbeiten':'Neuer Urlaub';
+  $('ort').value=t.name;$('kurz').value=t.code;$('von').value=t.from;$('bis').value=t.to;$('f-'+t.color).checked=true;
+  $('von').min=$('bis').min=FIRST+'-01-01';$('von').max=$('bis').max=LAST+'-12-31';
+  $('del').hidden=!t.id;sure(false);$('err').hidden=true;check();openSheet($('edit'));
+}
+function fresh(){
+  const y=new Date().getFullYear(),from=shown===y?today():shown+'-07-01',used=trips.slice(-6).map(t=>t.color);
+  return {name:'',code:'',color:Object.keys(COLORS).find(c=>!used.includes(c))||'blau',from,to:plus(from,6)};
+}
+$('add').onclick=()=>{openEdit(fresh(),true);$('ort').focus();};
+$('toedit').onclick=()=>{const t=trips.find(x=>x.id===current);closeSheet($('show'),true);if(t)openEdit(t);};
+$('ort').oninput=()=>{if(ed.auto)$('kurz').value=autoCode($('ort').value);check();};
+$('kurz').oninput=()=>{ed.auto=!$('kurz').value.trim();};
+$('kurz').onblur=()=>{if(ed.auto)$('kurz').value=autoCode($('ort').value);};
+$('von').onchange=()=>{const a=$('von').value,b=$('bis').value;if(okDate(a)&&okDate(b)&&a>b)$('bis').value=plus(a,Math.max(0,ed.gap));ed.gap=okDate(a)&&okDate($('bis').value)?len(a,$('bis').value)-1:ed.gap;check();};
+$('bis').onchange=()=>{const a=$('von').value,b=$('bis').value;if(okDate(a)&&okDate(b)&&b>=a)ed.gap=len(a,b)-1;check();};
+for(const i of ['ort','kurz'])$(i).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}};
+const fail=()=>{$('err').textContent='Das hat nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal.';$('err').hidden=false;$('err').scrollIntoView({block:'nearest'});};
+async function run(job){if(busy)return false;busy=true;$('err').hidden=true;check();try{await job();return true;}catch(e){fail();return false;}finally{busy=false;check();}}
+$('form').onsubmit=async e=>{
+  e.preventDefault();if($('save').disabled)return;
+  const name=$('ort').value.trim();
+  const t={id:ed.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8),name,code:$('kurz').value.trim().toUpperCase()||autoCode(name),color:color(),from:$('von').value,to:$('bis').value};
+  ed.id=t.id; // ein zweiter Versuch legt keinen doppelten Eintrag an
+  if(await run(()=>store.put(t))){document.activeElement?.blur();closeSheet($('edit'));const y=+t.from.slice(0,4),z=+t.to.slice(0,4);if(shown<y||shown>z)goto(y,Math.abs(y-shown)<3);}
+};
+function sure(on){$('del').classList.toggle('sure',on);$('del').textContent=on?'Endgültig löschen':'Urlaub löschen';}
+$('del').onclick=async()=>{if(!$('del').classList.contains('sure'))return sure(true);const id=ed.id;if(await run(()=>store.del(id)))closeSheet($('edit'));};
+
+/* ---------- Start ---------- */
+let day=today(),away=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){away=Date.now();return;}
+  if(day!==today()){day=today();redraw();}
+  if(away&&Date.now()-away>18e5&&!$('edit').open&&!$('show').open)goto(new Date().getFullYear());
+});
+setTrips(cache.read());
+if(hosted){dbReady=connect();dbReady.catch(offline);}else{loaded=true;hint();}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({shown,edit:$('edit').open&&$('edit').classList.contains('on')?{id:ed.id,auto:ed.auto,name:$('ort').value,code:$('kurz').value,color:color(),from:$('von').value,to:$('bis').value}:null}));
+const resume=d=>{if(d?.shown)goto(d.shown);if(d?.edit&&okDate(d.edit.from)&&okDate(d.edit.to)){openEdit(d.edit,!d.edit.id);ed.auto=d.edit.auto;}};
+if(hot?.ready)hot.ready(resume);else resume(hot?.data);
+}
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.();
+</script>
+</body>
+</html>
