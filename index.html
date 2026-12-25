@@ -59,6 +59,9 @@ button:active{opacity:.6}
 .month span,.month button{position:absolute;height:1.7em;line-height:1.7em;text-align:center;white-space:nowrap}
 .month span{width:1.7em;font-weight:500;pointer-events:none}
 .month button{background:var(--f);width:auto}
+/* Reisen, die noch bevorstehen */
+.month button.soon{background:color-mix(in srgb,var(--f) 55%,transparent)}
+.month .name.soon i{opacity:.75}
 .month .in{color:var(--t);font-weight:600}
 .month .name{width:auto;color:var(--t);font-weight:700}
 .month .name b{font-size:1.05em;font-weight:700}
@@ -296,7 +299,7 @@ function month(y,m,cols){
   const owner=[];for(let d=1;d<=n;d++){const v=iso(y,m,d);for(const t of here)if(v>=t.from&&v<=t.to)owner[d]=t;}
   const hide=new Set();
   for(const t of here){
-    const segs=[];
+    const segs=[],soon=t.from>now?' soon':'';
     for(let d=1;d<=n;d++){if(owner[d]!==t)continue;
       const c=(skip+d-1)%7,r=Math.floor((skip+d-1)/7),l=segs[segs.length-1];
       if(l&&l.r===r&&l.d+l.k===d)l.k++;else segs.push({r,c,d,k:1});}
@@ -314,12 +317,12 @@ function month(y,m,cols){
         const score=k-(starts(s)&&!i?20:0)-(ends(s)&&!j?20:0)-(now>=iso(y,m,s.d+i)&&now<=iso(y,m,s.d+i+k-1)?100:0);
         if(!best||score>best.score)best={s,i,k,score,txt,xs,f};}}
     segs.forEach((s,i)=>{
-      const g=el('button',t.color),l=starts(s)?'.85em':'.3em',e=ends(s)?'.85em':'.3em';
+      const g=el('button',t.color+soon),l=starts(s)?'.85em':'.3em',e=ends(s)?'.85em':'.3em';
       at(g,s.c*PX,TOP+s.r*PY,s.k*PX+.03);g.style.borderRadius=[l,e,e,l].join(' ');g.dataset.id=t.id;
       if(i){g.tabIndex=-1;g.setAttribute('aria-hidden','true');}
       else g.setAttribute('aria-label',t.name+', '+nice(t.from)+' bis '+nice(t.to));
       box.append(g);});
-    if(best){const {s,i,k,txt,xs,f}=best,e=el('span','name '+t.color+(xs?' xs':''));if(f)e.append(el('i','',f));if(txt)e.append(el('b','',txt));
+    if(best){const {s,i,k,txt,xs,f}=best,e=el('span','name '+t.color+(xs?' xs':'')+soon);if(f)e.append(el('i','',f));if(txt)e.append(el('b','',txt));
       box.append(at(e,(s.c+i)*PX,TOP+s.r*PY,k*PX));for(let q=0;q<k;q++)hide.add(s.d+i+q);}
   }
   for(let d=1;d<=n;d++){
