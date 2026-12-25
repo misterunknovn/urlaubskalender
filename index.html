@@ -231,13 +231,11 @@ function offline(){off=true;hint();}
 function hint(){
   const h=$('hint');
   if(off&&!loaded){h.textContent='Deine Urlaube konnten nicht geladen werden. Bitte öffne die App neu.';h.hidden=false;}
-  else if(loaded&&!trips.length){h.textContent='Tippe auf +, um deinen ersten Urlaub einzutragen.';h.hidden=false;}
   else h.hidden=true;
 }
 
 /* ---------- Jahresansicht ---------- */
-const root=$('years'),PX=1.67,TOP=3;
-let PY=2.01,GAP=0; // Zeilenabstand und Luft zwischen den Monaten, wachsen mit der Bildschirmhöhe
+const root=$('years'),PX=1.67,PY=2.01,TOP=3;
 const pen=document.createElement('canvas').getContext('2d');
 const width=(s,px=10.5)=>{pen.font='700 '+px+'px '+getComputedStyle(document.body).fontFamily;return pen.measureText(s).width/10;};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -245,7 +243,7 @@ const at=(e,x,y,w)=>{e.style.left=x+'em';e.style.top=y+'em';if(w)e.style.width=w
 
 function month(y,m,cols){
   const now=today(),box=el('div','month'),skip=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
-  at(box,2.1+(m%cols)*13.84,5+GAP*.5+Math.floor(m/cols)*(4.19+6*PY+GAP));
+  at(box,2.1+(m%cols)*13.84,5+Math.floor(m/cols)*16.25);
   box.dataset.m=y+'-'+p2(m+1);
   box.append(el('h3',now.startsWith(box.dataset.m)?'now':'',M[m]));
   const a=iso(y,m,1),b=iso(y,m,n),here=trips.filter(t=>t.from<=b&&t.to>=a);
@@ -302,15 +300,14 @@ const inset=()=>{const p=el('div');p.style.cssText='position:fixed;visibility:hi
 function layout(){
   const w=root.clientWidth,h=root.clientHeight;if(!w||!h||(w===W&&h===H))return;W=w;H=h;
   const [t,b]=inset(),top=t+(h-t<720?4:10),free=h-top-Math.max(b,10),c=w>h*1.25&&h<600?6:3,rows=12/c;
-  // Breite bestimmt die Größe; übrige Höhe geht erst in die Zeilen, dann zwischen die Monate
+  // Kompakt wie in Apples Kalender: feste Abstände, das Jahr sitzt oben, freie Höhe bleibt unten
   const tall=3.5+rows*16.25,em=Math.min(w/(c*13.84+2.5),free/tall,15),spare=Math.max(0,free/em-tall);
-  const py=2.01+Math.min(.34,spare*.5/(rows*6)),gap=Math.min(3.6,(spare-(py-2.01)*rows*6)/(rows-.5));
-  const rest=(spare-(py-2.01)*rows*6-gap*(rows-.5))*em,y=top+rest*.4,z=em<9.5&&c===3?40:48;
+  const y=top+Math.min(spare*em*.2,28),z=em<9.5&&c===3?40:48;
   const st=document.documentElement.style;
   st.setProperty('--em',em+'px');st.setProperty('--cols',c);st.setProperty('--addsize',z+'px');
   st.setProperty('--addtop',Math.max(t+4,y+1.8*em-z/2)+'px');
   pad.textContent='.year{top:'+y+'px}';
-  if(c!==cols||py!==PY||gap!==GAP){cols=c;PY=py;GAP=gap;redraw();}
+  if(c!==cols){cols=c;redraw();}
   goto(shown);
 }
 const pad=document.head.appendChild(el('style'));
