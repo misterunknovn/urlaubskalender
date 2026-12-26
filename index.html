@@ -49,11 +49,16 @@ button:active{opacity:.6}
 .sum p small{font-size:.7em;line-height:1.66;font-weight:600;color:var(--sec)}
 .sum div{height:2.8em;padding:0 1.4em;border-radius:1.4em;background:var(--sheet);box-shadow:inset 0 0 0 .5px var(--edge)}
 .sum div b{font-size:1.35em;line-height:2.074;font-weight:500}
-.sum button{height:1.8em;max-width:100%;padding:0 1em;display:flex;align-items:center;gap:.7em;position:relative}
-.sum button::after{content:"";position:absolute;inset:-10px 0}
-.sum button i{flex:none;width:.8em;height:.8em;border-radius:50%;background:var(--d)}
-.sum button b{font-size:1.4em;color:var(--sec);line-height:1.28;font-weight:600;overflow:hidden;text-overflow:ellipsis}
-#years[data-sum="2"] .sum button,#years[data-sum="1"] .sum :is(p,button),#years[data-sum="0"] .sum{display:none}
+.sum .cd{height:1.8em;max-width:100%;padding:0 1em;display:flex;align-items:center;gap:.7em;position:relative}
+.sum .cd::after{content:"";position:absolute;inset:-10px 0}
+.sum .cd i{flex:none;width:.8em;height:.8em;border-radius:50%;background:var(--d)}
+.sum .cd b{font-size:1.4em;color:var(--sec);line-height:1.28;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+/* Platzhalter für Jahre ohne Urlaub */
+.sum p.none{align-items:center;gap:.42em}
+.sum p.none i{width:1.2em;height:.84em;border-radius:.16em;background:var(--fill)}
+.sum .none b{color:var(--sec)}
+.sum .cd.none{--d:var(--grab)}
+#years[data-sum="2"] .sum .cd,#years[data-sum="1"] .sum :is(p,.cd),#years[data-sum="0"] .sum{display:none}
 .month{position:absolute;margin-top:var(--shift,0px);width:11.8em;height:15.2em}
 .month h3{position:absolute;left:.25em;top:0;margin:0;font-size:1.6em;line-height:1.25;font-weight:600;letter-spacing:-.012em}
 .month span,.month button{position:absolute;height:1.7em;line-height:1.7em;text-align:center;white-space:nowrap}
@@ -339,11 +344,15 @@ function summary(y){
   for(const t of l){let v=t.from<a?a:t.from;const e=t.to>b?b:t.to;if(done&&v<=done)v=plus(done,1);if(v<=e){sum+=len(v,e);done=e;}} // gemeinsame Tage zählen einmal
   const lands=[...new Set(l.map(t=>t.land).filter(Boolean))];
   if(lands.length){const p=el('p');lands.slice(0,lands.length>13?12:13).forEach(c=>p.append(el('span','',flag(c))));if(lands.length>13)p.append(el('small','','+'+(lands.length-12)));box.append(p);}
-  if(l.length){const d=el('div');d.append(el('b','',[count(sum,'Tag','Tage'),count(l.length,'Reise','Reisen'),lands.length&&count(lands.length,'Land','Länder')].filter(Boolean).join(' · ')));box.append(d);}
+  if(!l.length){
+    const p=el('p','none'),d=el('div','none');p.setAttribute('aria-hidden','true');p.append(el('i'),el('i'),el('i'));
+    d.append(el('b','','0 Tage · 0 Reisen · 0 Länder'));box.append(p,d);
+  }else{const d=el('div');d.append(el('b','',[count(sum,'Tag','Tage'),count(l.length,'Reise','Reisen'),lands.length&&count(lands.length,'Land','Länder')].filter(Boolean).join(' · ')));box.append(d);}
   if(now.startsWith(y+'-')){
     const on=trips.filter(t=>t.from<=now&&t.to>=now).pop(),t=on||trips.find(t=>t.from>now);
-    if(t){const g=el('button',t.color);g.dataset.id=t.id;g.append(el('i'),el('b','',on?'Tag '+len(t.from,now)+' von '+len(t.from,t.to)+' · '+t.name:'Noch '+count(num(t.from)-num(now),'Tag','Tage')+' bis '+t.name));box.append(g);}
+    if(t){const g=el('button','cd '+t.color);g.dataset.id=t.id;g.append(el('i'),el('b','',on?'Tag '+len(t.from,now)+' von '+len(t.from,t.to)+' · '+t.name:'Noch '+count(num(t.from)-num(now),'Tag','Tage')+' bis '+t.name));box.append(g);}
   }
+  if(!l.length&&!box.querySelector('.cd')){const g=el('span','cd none');g.append(el('i'),el('b','',y<+now.slice(0,4)?'Kein Urlaub eingetragen':'Noch kein Urlaub geplant'));box.append(g);}
   return box;
 }
 const live=new Set();
